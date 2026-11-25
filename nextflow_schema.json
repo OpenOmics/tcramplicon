@@ -10,7 +10,7 @@
             "type": "object",
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
-            "required": ["input", "outdir"],
+            "required": ["outdir"],
             "properties": {
                 "input": {
                     "type": "string",
@@ -170,7 +170,7 @@
                     "type": "string",
                     "fa_icon": "far fa-check-circle",
                     "description": "Base URL or local path to location of pipeline test dataset files",
-                    "default": "https://raw.githubusercontent.com/nf-core/test-datasets/",
+                    "default": "https://raw.githubusercontent.com/nf-core/test-datasets/viralrecon",
                     "hidden": true
                 },
                 "trace_report_suffix": {
@@ -204,5 +204,258 @@
         {
             "$ref": "#/$defs/generic_options"
         }
-    ]
+    ],
+    "if": {
+        "properties": {
+            "tcr_pod5": {
+                "const": true
+            }
+        },
+        "required": ["tcr_pod5"]
+    },
+    "then": {
+        "required": ["tcr_input"]
+    },
+    "else": {
+        "required": ["input"]
+    },
+    "properties": {
+        "tcr_pod5": {
+            "type": "boolean"
+        },
+        "tcr_input": {
+            "type": "string"
+        },
+        "platform": {
+            "type": "string"
+        },
+        "protocol": {
+            "type": "string"
+        },
+        "genome": {
+            "type": "string"
+        },
+        "primer_set": {
+            "type": "string"
+        },
+        "primer_set_version": {
+            "type": "string"
+        },
+        "primer_fasta": {
+            "type": "string"
+        },
+        "primer_left_suffix": {
+            "type": "string",
+            "default": "_LEFT"
+        },
+        "primer_right_suffix": {
+            "type": "string",
+            "default": "_RIGHT"
+        },
+        "save_reference": {
+            "type": "boolean"
+        },
+        "additional_annotation": {
+            "type": "string"
+        },
+        "fastq_dir": {
+            "type": "string"
+        },
+        "sequencing_summary": {
+            "type": "string"
+        },
+        "min_barcode_reads": {
+            "type": "integer",
+            "default": 100
+        },
+        "min_guppyplex_reads": {
+            "type": "integer",
+            "default": 10
+        },
+        "artic_minion_model_dir": {
+            "type": "string"
+        },
+        "artic_minion_model": {
+            "type": "string"
+        },
+        "skip_pycoqc": {
+            "type": "boolean"
+        },
+        "skip_nanoplot": {
+            "type": "boolean"
+        },
+        "skip_freyja": {
+            "type": "boolean"
+        },
+        "skip_freyja_boot": {
+            "type": "boolean"
+        },
+        "freyja_repeats": {
+            "type": "integer",
+            "default": 100
+        },
+        "freyja_depthcutoff": {
+            "type": "integer",
+            "default": 0
+        },
+        "freyja_db_name": {
+            "type": "string",
+            "default": "freyja_db"
+        },
+        "freyja_barcodes": {
+            "type": "string"
+        },
+        "freyja_lineages": {
+            "type": "string"
+        },
+        "skip_mosdepth": {
+            "type": "boolean"
+        },
+        "skip_pangolin": {
+            "type": "boolean"
+        },
+        "pango_database": {
+            "type": "string"
+        },
+        "skip_nextclade": {
+            "type": "boolean"
+        },
+        "skip_variants_quast": {
+            "type": "boolean"
+        },
+        "skip_snpeff": {
+            "type": "boolean"
+        },
+        "skip_variants_long_table": {
+            "type": "boolean"
+        },
+        "skip_multiqc": {
+            "type": "boolean"
+        },
+        "kraken2_db": {
+            "type": "string",
+            "default": "s3://ngi-igenomes/test-data/viralrecon/kraken2_human.tar.gz"
+        },
+        "kraken2_db_name": {
+            "type": "string",
+            "default": "human"
+        },
+        "kraken2_variants_host_filter": {
+            "type": "boolean"
+        },
+        "kraken2_assembly_host_filter": {
+            "type": "boolean",
+            "default": true
+        },
+        "save_trimmed_fail": {
+            "type": "boolean"
+        },
+        "skip_fastqc": {
+            "type": "boolean"
+        },
+        "skip_kraken2": {
+            "type": "boolean"
+        },
+        "skip_fastp": {
+            "type": "boolean"
+        },
+        "skip_cutadapt": {
+            "type": "boolean"
+        },
+        "skip_noninternal_primers": {
+            "type": "boolean"
+        },
+        "threeprime_adapters": {
+            "type": "boolean"
+        },
+        "variant_caller": {
+            "type": "string"
+        },
+        "consensus_caller": {
+            "type": "string",
+            "default": "bcftools"
+        },
+        "min_mapped_reads": {
+            "type": "integer",
+            "default": 1000
+        },
+        "ivar_trim_noprimer": {
+            "type": "boolean"
+        },
+        "ivar_trim_offset": {
+            "type": "string"
+        },
+        "filter_duplicates": {
+            "type": "boolean"
+        },
+        "save_unaligned": {
+            "type": "boolean"
+        },
+        "save_mpileup": {
+            "type": "boolean"
+        },
+        "skip_ivar_trim": {
+            "type": "boolean"
+        },
+        "skip_markduplicates": {
+            "type": "boolean",
+            "default": true
+        },
+        "skip_picard_metrics": {
+            "type": "boolean"
+        },
+        "skip_consensus_plots": {
+            "type": "boolean"
+        },
+        "skip_consensus": {
+            "type": "boolean"
+        },
+        "skip_variants": {
+            "type": "boolean"
+        },
+        "assemblers": {
+            "type": "string",
+            "default": "spades"
+        },
+        "spades_mode": {
+            "type": "string",
+            "default": "rnaviral"
+        },
+        "spades_hmm": {
+            "type": "string"
+        },
+        "blast_db": {
+            "type": "string"
+        },
+        "min_contig_length": {
+            "type": "integer",
+            "default": 200
+        },
+        "min_perc_contig_aligned": {
+            "type": "number",
+            "default": 0.7
+        },
+        "skip_bandage": {
+            "type": "boolean"
+        },
+        "skip_blast": {
+            "type": "boolean"
+        },
+        "skip_abacas": {
+            "type": "boolean"
+        },
+        "skip_plasmidid": {
+            "type": "boolean",
+            "default": true
+        },
+        "skip_assembly_quast": {
+            "type": "boolean"
+        },
+        "skip_assembly": {
+            "type": "boolean"
+        },
+        "hook_url": {
+            "type": "string"
+        }
+    }
 }

@@ -14,6 +14,7 @@
 */
 
 include { TCRAMPLICON  } from './workflows/tcramplicon'
+include { TCR_POD5     } from './workflows/tcr_pod5'
 include { PIPELINE_INITIALISATION } from './subworkflows/local/utils_nfcore_tcramplicon_pipeline'
 include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_tcramplicon_pipeline'
 /*
@@ -72,9 +73,17 @@ workflow {
     //
     // WORKFLOW: Run main workflow
     //
-    OPENOMICS_TCRAMPLICON (
-        PIPELINE_INITIALISATION.out.samplesheet
-    )
+    // Keep the template lifecycle for both modes. POD5 parses its own batch sheet.
+    multiqc_report = Channel.empty()
+    if (params.tcr_pod5) {
+        TCR_POD5()
+        multiqc_report = TCR_POD5.out.multiqc
+    } else {
+        OPENOMICS_TCRAMPLICON (
+            PIPELINE_INITIALISATION.out.samplesheet
+        )
+        multiqc_report = OPENOMICS_TCRAMPLICON.out.multiqc_report
+    }
     //
     // SUBWORKFLOW: Run completion tasks
     //
@@ -84,7 +93,7 @@ workflow {
         params.plaintext_email,
         params.outdir,
         params.monochrome_logs,
-        OPENOMICS_TCRAMPLICON.out.multiqc_report
+        multiqc_report
     )
 }
 
