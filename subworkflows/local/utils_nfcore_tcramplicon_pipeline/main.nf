@@ -48,7 +48,7 @@ workflow PIPELINE_INITIALISATION {
         version,
         true,
         outdir,
-        workflow.profile.tokenize(',').intersect(['conda', 'mamba', 'tcr_conda']).size() >= 1
+        workflow.profile.tokenize(',').intersect(['conda', 'mamba']).size() >= 1
     )
 
     //
@@ -63,7 +63,7 @@ workflow PIPELINE_INITIALISATION {
 
     // Original template help example (requires restoring the FASTQ input interface):
     // command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>"
-    command = "nextflow run ${workflow.manifest.name} -profile tcr_conda --tcr_input batches.csv --tcr_polish_models <MODEL_CACHE> --outdir <OUTDIR>"
+    command = "nextflow run ${workflow.manifest.name} -profile singularity,gpu --tcr_input batches.csv --tcr_polish_models <MODEL_CACHE> --outdir <OUTDIR>"
 
     // Allow help/version without inputs, but reject retired interfaces on analysis runs.
     if (!help && !help_full) {
