@@ -5,7 +5,7 @@ import java.util.stream.Collectors
 include {
     TCR_POD5_AUDIT; TCR_PREPARE; TCR_DORADO_BASECALL; TCR_DORADO_DEMUX;
     TCR_DORADO_TRIM; TCR_ALIGN; TCR_INFER_TARGETS; TCR_WELL_QC; TCR_DORADO_POLISH; TCR_REPORT
-} from '../modules/local/tcr_pod5/main'
+} from '../modules/local/tcr_core/main'
 include { TCR_MULTIQC } from '../modules/local/tcr_multiqc/main'
 include { TCR_PHYLOGENY } from '../modules/local/tcr_phylogeny/main'
 
