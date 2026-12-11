@@ -10,7 +10,8 @@ process TCR_MULTIQC {
     path report_tools, stageAs: 'tcr_multiqc_tools'
 
     output:
-    path 'multiqc', emit: report
+    path 'multiqc', emit: results
+    path 'multiqc/tcr_multiqc.html', emit: report
 
     script:
     def paths = report_files instanceof List ? report_files : [report_files]
