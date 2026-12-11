@@ -2,7 +2,7 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "$id": "https://raw.githubusercontent.com/OpenOmics/tcramplicon/master/nextflow_schema.json",
     "title": "OpenOmics/tcramplicon pipeline parameters",
-    "description": "Generate consensus sequences from Oxford Nanopore TCR amplicon sequencing data",
+    "description": "Generate consensus sequences from Oxford Nanopore TCR amplicon sequencing",
     "type": "object",
     "$defs": {
         "input_output_options": {
@@ -11,8 +11,13 @@
             "fa_icon": "fas fa-terminal",
             "description": "Define where the pipeline should find input data and save output data.",
             "$comment": "Inactive nf-core template reference only; not a supported TCR parameter. Original input property: {\"type\": \"string\", \"format\": \"file-path\", \"exists\": true, \"schema\": \"assets/schema_input.json\", \"mimetype\": \"text/csv\", \"pattern\": \"^\\\\S+\\\\.csv$\", \"description\": \"Path to comma-separated file containing information about the samples in the experiment.\", \"help_text\": \"You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.\", \"fa_icon\": \"fas fa-file-csv\"}",
-            "required": ["tcr_input", "outdir"],
+            "required": ["input", "outdir"],
             "properties": {
+                "input": {
+                    "type": "string",
+                    "description": "Batch-level POD5 input CSV file.",
+                    "fa_icon": "fas fa-file"
+                },
                 "outdir": {
                     "type": "string",
                     "format": "directory-path",
@@ -117,19 +122,14 @@
                     "fa_icon": "fas fa-remove-format",
                     "hidden": true
                 },
-                "max_multiqc_email_size": {
-                    "type": "string",
-                    "description": "File size limit when attaching MultiQC reports to summary emails.",
-                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
-                    "default": "25.MB",
-                    "fa_icon": "fas fa-file-upload",
-                    "hidden": true
-                },
                 "monochrome_logs": {
                     "type": "boolean",
                     "description": "Do not use coloured log outputs.",
                     "fa_icon": "fas fa-palette",
                     "hidden": true
+                },
+                "skip_multiqc": {
+                    "type": "boolean"
                 },
                 "multiqc_config": {
                     "type": "string",
@@ -142,6 +142,14 @@
                     "type": "string",
                     "description": "Custom logo file to supply to MultiQC. File name must also be set in the MultiQC config file",
                     "fa_icon": "fas fa-image",
+                    "hidden": true
+                },
+                "max_multiqc_email_size": {
+                    "type": "string",
+                    "description": "File size limit when attaching MultiQC reports to summary emails.",
+                    "pattern": "^\\d+(\\.\\d+)?\\.?\\s*(K|M|G|T)?B$",
+                    "default": "25.MB",
+                    "fa_icon": "fas fa-file-upload",
                     "hidden": true
                 },
                 "multiqc_methods_description": {
@@ -182,6 +190,94 @@
                     "description": "Display hidden parameters in the help message (only works when --help or --help_full are provided)."
                 }
             }
+        },
+        "analysis_options": {
+            "title": "Analysis options",
+            "type": "object",
+            "description": "",
+            "properties": {
+                "dorado_bin": {
+                    "type": "string",
+                    "default": "dorado"
+                },
+                "samtools_bin": {
+                    "type": "string",
+                    "default": "samtools"
+                },
+                "dorado_version": {
+                    "type": "string",
+                    "default": "2.1.2"
+                },
+                "basecall_device": {
+                    "type": "string",
+                    "default": "cuda:0"
+                },
+                "polish_device": {
+                    "type": "string",
+                    "default": "cpu"
+                },
+                "polish_models": {
+                    "type": "string"
+                },
+                "qc_config": {
+                    "type": "string"
+                },
+                "expected_pairs": {
+                    "type": "integer",
+                    "default": 48
+                },
+                "barcode_errors": {
+                    "type": "integer",
+                    "default": 1
+                },
+                "allow_empty_pod5": {
+                    "type": "boolean"
+                },
+                "save_basecalls": {
+                    "type": "boolean",
+                    "default": true
+                },
+                "phylogeny": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Optional per-batch MAFFT/RAxML-NG tree of cropped panel references and all available PASS/REVIEW consensus sequences."
+                },
+                "mafft_bin": {
+                    "type": "string",
+                    "default": "mafft",
+                    "description": "MAFFT executable or absolute path for the optional phylogeny."
+                },
+                "raxml_ng_bin": {
+                    "type": "string",
+                    "default": "raxml-ng",
+                    "description": "RAxML-NG executable or absolute path for the optional phylogeny."
+                },
+                "phylogeny_model": {
+                    "type": "string",
+                    "default": "GTR+G",
+                    "description": "Nucleotide substitution model for RAxML-NG."
+                },
+                "phylogeny_bootstraps": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 200,
+                    "description": "Number of Felsenstein bootstrap replicates."
+                },
+                "phylogeny_seed": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "default": 17,
+                    "description": "RAxML-NG random seed; reproducibility also requires matching software and settings."
+                },
+                "phylogeny_min_target_overlap": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1,
+                    "default": 0.85,
+                    "description": "Minimum fraction of each supported inferred target retained in the common reference crop."
+                }
+            },
+            "fa_icon": "fas fa-microscope"
         }
     },
     "allOf": [
@@ -193,14 +289,9 @@
         },
         {
             "$ref": "#/$defs/generic_options"
-        }
-    ],
-    "properties": {
-        "tcr_input": {
-            "type": "string"
         },
-        "skip_multiqc": {
-            "type": "boolean"
+        {
+            "$ref": "#/$defs/analysis_options"
         }
-    }
+    ]
 }
