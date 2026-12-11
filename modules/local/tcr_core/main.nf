@@ -3,7 +3,7 @@ import groovy.json.JsonOutput
 
 def tq(value) { "'" + value.toString().replace("'", "'\"'\"'") + "'" }
 def toolsArgs() {
-    "--dorado ${tq(params.tcr_dorado_bin)} --samtools ${tq(params.tcr_samtools_bin)} --version ${tq(params.tcr_dorado_version)}"
+    "--dorado ${tq(params.dorado_bin)} --samtools ${tq(params.samtools_bin)} --version ${tq(params.dorado_version)}"
 }
 
 process TCR_POD5_AUDIT {
@@ -23,7 +23,7 @@ process TCR_POD5_AUDIT {
     cat > inputs.json <<'TCR_PAYLOAD'
     ${JsonOutput.toJson(staged)}
     TCR_PAYLOAD
-    python3 tcr_pod5.py audit --manifest inputs.json ${params.tcr_allow_empty_pod5 ? '--allow-empty' : ''}
+    python3 tcr_pod5.py audit --manifest inputs.json ${params.allow_empty_pod5 ? '--allow-empty' : ''}
     """
 }
 
@@ -41,7 +41,7 @@ process TCR_PREPARE {
     python3 tcr_pod5.py prepare \\
       --primers ${tq(primers)} --references ${tq(refs)} \\
       --expected-constructs ${tq(meta.expected_constructs.join(';'))} \\
-      --expected-pairs ${params.tcr_expected_pairs} --barcode-errors ${params.tcr_barcode_errors} \\
+      --expected-pairs ${params.expected_pairs} --barcode-errors ${params.barcode_errors} \\
       --outdir scheme
     """
 }
@@ -50,7 +50,7 @@ process TCR_DORADO_BASECALL {
     tag "${meta.id}"
     label 'tcr_gpu'
     publishDir path: { "${params.outdir}/tcr_pod5/${meta.id}/basecalling" }, mode: 'copy',
-        saveAs: { name -> name == 'calls.bam' && !params.tcr_save_basecalls ? null : name }
+        saveAs: { name -> name == 'calls.bam' && !params.save_basecalls ? null : name }
     input:
     tuple val(meta), path(pod5s, stageAs: 'pod5_input??/*'), path(model)
     path audit
@@ -68,7 +68,7 @@ process TCR_DORADO_BASECALL {
     TCR_PAYLOAD
     python3 tcr_pod5.py basecall --files pod5_files.json \\
       --model ${tq(model)} --batch ${tq(meta.id)} --audit ${tq(audit)} \\
-      --device ${tq(params.tcr_basecall_device)} ${toolsArgs()}
+      --device ${tq(params.basecall_device)} ${toolsArgs()}
     """
 }
 
@@ -151,7 +151,7 @@ process TCR_INFER_TARGETS {
     TCR_PAYLOAD
     python3 tcr_pod5.py infer-targets --manifest inference_inputs.json \\
       --batch ${tq(meta.id)} --references ${tq(scheme.resolve('reference.fasta'))} \\
-      --settings ${tq(settings)} --samtools ${tq(params.tcr_samtools_bin)} --outdir targets
+      --settings ${tq(settings)} --samtools ${tq(params.samtools_bin)} --outdir targets
     """
 }
 
@@ -172,7 +172,7 @@ process TCR_WELL_QC {
       --settings ${tq(settings)} --trim-stats ${tq(trim_stats)} \\
       --inferred-targets ${tq(targets.resolve('inferred_targets.json'))} \\
       --sample ${tq(meta.id)} --batch ${tq(meta.batch)} --well ${tq(meta.well)} \\
-      --samtools ${tq(params.tcr_samtools_bin)} --threads ${task.cpus}
+      --samtools ${tq(params.samtools_bin)} --threads ${task.cpus}
     """
 }
 
@@ -193,7 +193,7 @@ process TCR_DORADO_POLISH {
     """
     python3 tcr_pod5.py polish --bam ${tq(clean)} --passed ${tq(passed)} \\
       --models ${tq(models)} --settings ${tq(settings)} --sample ${tq(meta.id)} \\
-      --device ${tq(params.tcr_polish_device)} --threads ${task.cpus} ${toolsArgs()}
+      --device ${tq(params.polish_device)} --threads ${task.cpus} ${toolsArgs()}
     """
 }
 

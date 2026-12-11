@@ -63,13 +63,21 @@ workflow PIPELINE_INITIALISATION {
 
     // Original template help example (requires restoring the FASTQ input interface):
     // command = "nextflow run ${workflow.manifest.name} -profile <docker/singularity/.../institute> --input samplesheet.csv --outdir <OUTDIR>"
-    command = "nextflow run ${workflow.manifest.name} -profile singularity,gpu --tcr_input batches.csv --tcr_polish_models <MODEL_CACHE> --outdir <OUTDIR>"
+    command = "nextflow run ${workflow.manifest.name} -profile singularity,gpu --input batches.csv --polish_models <MODEL_CACHE> --outdir <OUTDIR>"
 
     // Allow help/version without inputs, but reject retired interfaces on analysis runs.
     if (!help && !help_full) {
-        def retired = ['input', 'fastq_dir', 'platform', 'tcr_pod5'].findAll { params.containsKey(it) }
+        def retired = ['fastq_dir', 'platform', 'tcr_pod5'].findAll { params.containsKey(it) }
         if (retired) {
-            error "Retired parameters: ${retired.collect { '--' + it }.join(', ')}. TCR is now the sole workflow; use --tcr_input batches.csv without --tcr_pod5."
+            error "Retired parameters: ${retired.collect { '--' + it }.join(', ')}. TCR is now the sole workflow; use --input batches.csv without --tcr_pod5."
+        }
+    }
+
+    // Prevent old parameter names from silently falling back to the new defaults.
+    if (!help && !help_full) {
+        def renamed = params.keySet().findAll { it.startsWith('tcr_') }
+        if (renamed) {
+            error "Renamed parameters: ${renamed.collect { '--' + it + ' -> --' + it.substring(4) }.join(', ')}. Update your command or parameter file."
         }
     }
 

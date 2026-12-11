@@ -22,9 +22,9 @@ process TCR_PHYLOGENY {
       --batch ${phyloQuote(meta.id)} --references reference.fasta --targets inferred_targets.json \\
       --summary well_summary.tsv --accepted accepted_consensus.fasta --review diagnostic_consensus.fasta \\
       --outdir phylogeny --threads ${task.cpus} \\
-      --mafft ${phyloQuote(params.tcr_mafft_bin)} --raxml-ng ${phyloQuote(params.tcr_raxml_ng_bin)} \\
-      --model ${phyloQuote(params.tcr_phylogeny_model)} --bootstraps ${phyloQuote(params.tcr_phylogeny_bootstraps)} \\
-      --seed ${phyloQuote(params.tcr_phylogeny_seed)} \\
-      --min-target-overlap ${phyloQuote(params.tcr_phylogeny_min_target_overlap)}
+      --mafft ${phyloQuote(params.mafft_bin)} --raxml-ng ${phyloQuote(params.raxml_ng_bin)} \\
+      --model ${phyloQuote(params.phylogeny_model)} --bootstraps ${phyloQuote(params.phylogeny_bootstraps)} \\
+      --seed ${phyloQuote(params.phylogeny_seed)} \\
+      --min-target-overlap ${phyloQuote(params.phylogeny_min_target_overlap)}
     """
 }

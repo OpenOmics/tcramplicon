@@ -28,7 +28,7 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_tcra
 workflow OPENOMICS_TCRAMPLICON {
 
     take:
-    samplesheet // path: POD5 samplesheet from --tcr_input
+    samplesheet // path: POD5 samplesheet from --input
 
     main:
 
@@ -79,7 +79,7 @@ workflow {
     //
     // Inactive template channel interface: initialization previously parsed FASTQs.
     // OPENOMICS_TCRAMPLICON (PIPELINE_INITIALISATION.out.samplesheet)
-    OPENOMICS_TCRAMPLICON (params.tcr_input)
+    OPENOMICS_TCRAMPLICON (params.input)
     //
     // SUBWORKFLOW: Run completion tasks
     //

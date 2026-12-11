@@ -36,11 +36,11 @@ workflow TCRAMPLICON {
     samplesheet // path: POD5 samplesheet; one row per batch
 
     main:
-    if (!samplesheet) error 'POD5 mode requires --tcr_input batches.csv'
+    if (!samplesheet) error 'POD5 mode requires --input batches.csv'
     if (!params.outdir) error 'POD5 mode requires --outdir'
-    if (!params.tcr_polish_models) error 'Provide --tcr_polish_models with a pre-populated Dorado polishing model cache'
-    if (!(params.tcr_expected_pairs instanceof Number) || params.tcr_expected_pairs < 1)
-        error '--tcr_expected_pairs must be a positive integer'
+    if (!params.polish_models) error 'Provide --polish_models with a pre-populated Dorado polishing model cache'
+    if (!(params.expected_pairs instanceof Number) || params.expected_pairs < 1)
+        error '--expected_pairs must be a positive integer'
 
     def input = file(samplesheet, checkIfExists: true)
     def root = input.toAbsolutePath().parent
@@ -49,8 +49,8 @@ workflow TCRAMPLICON {
         file("${projectDir}/bin/tcr_pod5_core.py", checkIfExists: true),
         file("${projectDir}/bin/tcr_pod5_targets.py", checkIfExists: true)
     ])
-    def settings = Channel.value(file(params.tcr_qc_config ?: "${projectDir}/assets/tcr_pod5/qc_defaults.json", checkIfExists: true))
-    def models = Channel.value(file(params.tcr_polish_models, checkIfExists: true))
+    def settings = Channel.value(file(params.qc_config ?: "${projectDir}/assets/tcr_pod5/qc_defaults.json", checkIfExists: true))
+    def models = Channel.value(file(params.polish_models, checkIfExists: true))
 
     ch_batches = Channel.fromPath(input)
         .splitCsv(header: true, strip: true)
@@ -147,7 +147,7 @@ workflow TCRAMPLICON {
     // A separate helper/channel keeps this optional analysis out of upstream task hashes.
     ch_phylogeny = Channel.empty()
     ch_phylogeny_reports = Channel.empty()
-    if (params.tcr_phylogeny) {
+    if (params.phylogeny) {
         def phylogeny_tool = Channel.value(file("${projectDir}/bin/tcr_pod5_phylogeny.py", checkIfExists: true))
         ch_phylogeny_input = TCR_PREPARE.out.scheme
             .map { meta, scheme -> tuple(meta.id, meta, scheme.resolve('reference.fasta')) }

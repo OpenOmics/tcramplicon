@@ -142,7 +142,7 @@ def cmd_audit(a):
     if duplicates:
         raise ValueError(f"Found {len(duplicates)} repeated POD5 read UUIDs. Resolve provenance; do not silently deduplicate.")
     if empty and not a.allow_empty:
-        raise ValueError(f"Found {len(empty)} empty POD5 files. See pod5_audit.json. Explicit --tcr_allow_empty_pod5 is required to ignore them.")
+        raise ValueError(f"Found {len(empty)} empty POD5 files. See pod5_audit.json. Explicit --allow_empty_pod5 is required to ignore them.")
     for batch in {x["batch"] for x in entries}:
         if not batch_counts[batch]:
             raise ValueError(f"Batch {batch} contains no POD5 reads")

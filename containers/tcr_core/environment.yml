@@ -9,4 +9,4 @@ dependencies:
   - pip:
       - pod5==0.3.28
 # Dorado 2.1.2 is installed separately by containers/tcr_core/Dockerfile
-# Host Conda runs must install Dorado and supply --tcr_dorado_bin if not on PATH
+# Host Conda runs must install Dorado and supply --dorado_bin if not on PATH
