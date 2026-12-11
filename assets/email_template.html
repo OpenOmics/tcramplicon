@@ -10,7 +10,9 @@
 <body>
 <div style="font-family: Helvetica, Arial, sans-serif; padding: 30px; max-width: 800px; margin: 0 auto;">
 
+<% if (new File("$projectDir/assets/OpenOmics-tcramplicon_logo_light.png").isFile()) { %>
 <img src="cid:nfcorepipelinelogo">
+<% } %>
 
 <h1>OpenOmics/tcramplicon ${version}</h1>
 <h2>Run Name: $runName</h2>
