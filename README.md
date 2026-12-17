@@ -41,6 +41,8 @@ batch,pod5_dir,primer_table,sequencing_kit,basecall_model,reference_fasta,expect
 batch_run1,/data/project/input/run1/pod5,/data/project/input/run1/primers.tsv,SQK-LSK114,/data/models/REPLACE_WITH_COMPATIBLE_VERSIONED_MODEL,/data/project/references/all_TCR_reference.fasta,PID1234_ABC;PID1234_DEF
 ```
 
+Now, you can run the pipeline using:
+
 ```bash
 nextflow run OpenOmics/tcramplicon \
    -profile <docker/singularity/.../institute> \
