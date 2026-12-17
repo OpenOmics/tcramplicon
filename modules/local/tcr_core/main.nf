@@ -1,5 +1,4 @@
 // POD5-only, metadata-preserving TCR path. All dependencies travel through channels.
-import groovy.json.JsonOutput
 
 def tq(value) { "'" + value.toString().replace("'", "'\"'\"'") + "'" }
 def toolsArgs() {
@@ -21,7 +20,7 @@ process TCR_POD5_AUDIT {
     def staged = entries.withIndex().collect { e, i -> e + [staged: paths[i].toString()] }
     """
     cat > inputs.json <<'TCR_PAYLOAD'
-    ${JsonOutput.toJson(staged)}
+    ${groovy.json.JsonOutput.toJson(staged)}
     TCR_PAYLOAD
     python3 tcr_pod5.py audit --manifest inputs.json ${params.allow_empty_pod5 ? '--allow-empty' : ''}
     """
@@ -64,7 +63,7 @@ process TCR_DORADO_BASECALL {
     def paths = pod5s instanceof List ? pod5s : [pod5s]
     """
     cat > pod5_files.json <<'TCR_PAYLOAD'
-    ${JsonOutput.toJson(paths.collect { it.toString() })}
+    ${groovy.json.JsonOutput.toJson(paths.collect { it.toString() })}
     TCR_PAYLOAD
     python3 tcr_pod5.py basecall --files pod5_files.json \\
       --model ${tq(model)} --batch ${tq(meta.id)} --audit ${tq(audit)} \\
@@ -147,7 +146,7 @@ process TCR_INFER_TARGETS {
     def payload = [batch: meta.id, expected_constructs: (meta.expected_constructs ?: null), alignments: entries]
     """
     cat > inference_inputs.json <<'TCR_PAYLOAD'
-    ${JsonOutput.toJson(payload)}
+    ${groovy.json.JsonOutput.toJson(payload)}
     TCR_PAYLOAD
     python3 tcr_pod5.py infer-targets --manifest inference_inputs.json \\
       --batch ${tq(meta.id)} --references ${tq(scheme.resolve('reference.fasta'))} \\
@@ -214,10 +213,10 @@ process TCR_REPORT {
     path 'run_summary.json', emit: json
     script:
     def asStrings = { v -> (v instanceof List ? v : (v ? [v] : [])).collect { it.toString() } }
-    def payload = [demux_dirs: asStrings(demux_dirs), qc_dirs: asStrings(qc_dirs), polish_dirs: asStrings(polish_dirs), target_dirs: asStrings(target_dirs)]
+    def payload = [demux_dirs: asStrings.call(demux_dirs), qc_dirs: asStrings.call(qc_dirs), polish_dirs: asStrings.call(polish_dirs), target_dirs: asStrings.call(target_dirs)]
     """
     cat > report_inputs.json <<'TCR_PAYLOAD'
-    ${JsonOutput.toJson(payload)}
+    ${groovy.json.JsonOutput.toJson(payload)}
     TCR_PAYLOAD
     python3 tcr_pod5.py report --manifest report_inputs.json
     """

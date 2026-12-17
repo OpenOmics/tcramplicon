@@ -1,7 +1,3 @@
-import groovy.json.JsonSlurper
-import java.nio.file.Files
-import java.util.stream.Collectors
-
 include {
     TCR_POD5_AUDIT; TCR_PREPARE; TCR_DORADO_BASECALL; TCR_DORADO_DEMUX;
     TCR_DORADO_TRIM; TCR_ALIGN; TCR_INFER_TARGETS; TCR_WELL_QC; TCR_DORADO_POLISH; TCR_REPORT
@@ -55,17 +51,16 @@ workflow TCRAMPLICON {
     ch_batches = Channel.fromPath(input)
         .splitCsv(header: true, strip: true)
         .map { row ->
-            for (key in ['batch','pod5_dir','primer_table','sequencing_kit','basecall_model','reference_fasta'])
+            ['batch','pod5_dir','primer_table','sequencing_kit','basecall_model','reference_fasta'].each { key ->
                 if (!row[key]) error "Missing ${key} in TCR samplesheet"
+            }
             if (!(row.batch ==~ /[A-Za-z0-9][A-Za-z0-9_.-]*/)) error "Unsafe batch ID: ${row.batch}"
             def pod5dir = localPath(root, row.pod5_dir)
-            if (!Files.isDirectory(pod5dir)) error "Not a POD5 directory: ${pod5dir}"
-            def stream = Files.walk(pod5dir)
-            def pod5s
-            try {
-                pod5s = stream.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith('.pod5') }
-                    .sorted().collect(Collectors.toList())
-            } finally { stream.close() }
+            if (!java.nio.file.Files.isDirectory(pod5dir)) error "Not a POD5 directory: ${pod5dir}"
+            def pod5s = java.nio.file.Files.walk(pod5dir).withCloseable { stream ->
+                stream.filter { path -> java.nio.file.Files.isRegularFile(path) && path.fileName.toString().endsWith('.pod5') }
+                    .sorted().collect(java.util.stream.Collectors.toList())
+            }
             if (!pod5s) error "No .pod5 files found under ${pod5dir}"
             if (row.targets_bed?.trim())
                 error 'targets_bed is no longer an input: remove that column; inspect inferred_targets.bed after mapping'
@@ -105,7 +100,7 @@ workflow TCRAMPLICON {
     TCR_DORADO_DEMUX(TCR_PREPARE.out.scheme.join(TCR_DORADO_BASECALL.out.bam), tooling)
 
     ch_wells = TCR_DORADO_DEMUX.out.result.flatMap { meta, demux, scheme ->
-        def rows = new JsonSlurper().parseText(demux.resolve('manifest.json').text)
+        def rows = new groovy.json.JsonSlurper().parseText(demux.resolve('manifest.json').text)
         rows.findAll { it.well != 'unclassified' && it.reads > 0 }.collect { row ->
             def m = [id: "${meta.id}__${row.well}".toString(), batch: meta.id, well: row.well, kit: meta.kit]
             tuple(m, demux.resolve("wells/${row.well}.bam"), scheme.resolve("primers/${row.well}.fasta"),
@@ -163,7 +158,7 @@ workflow TCRAMPLICON {
             def names = ['phylogeny.json', 'sequence_metadata.tsv', 'reference_crops.tsv',
                          'excluded_wells.tsv', 'alignment_metrics.tsv', 'tree.svg',
                          'sequences_aligned.fasta', 'tree_input.fasta', 'best_tree.nwk', 'supported_tree.nwk']
-                .findAll { Files.isRegularFile(result.resolve(it)) }
+                .findAll { java.nio.file.Files.isRegularFile(result.resolve(it)) }
             tcrReportFiles("${meta.id}/phylogeny", result, names)
         }
     }
@@ -178,7 +173,7 @@ workflow TCRAMPLICON {
                     ['scheme.json', 'reference.fasta', 'barcodes.toml'])
             })
             .mix(TCR_DORADO_BASECALL.out.provenance.map { p ->
-                def batch = new JsonSlurper().parseText(p.text).batch
+                def batch = new groovy.json.JsonSlurper().parseText(p.text).batch
                 if (!(batch ==~ /[A-Za-z0-9][A-Za-z0-9_.-]*/)) error 'Invalid batch in basecall provenance'
                 tuple("${batch}/basecalling/basecall_provenance.json".toString(), p)
             })

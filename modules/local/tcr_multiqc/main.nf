@@ -1,5 +1,3 @@
-import groovy.json.JsonOutput
-
 process TCR_MULTIQC {
     label 'tcr_report'
     conda "${moduleDir}/environment.yml"
@@ -23,7 +21,7 @@ process TCR_MULTIQC {
     export MPLCONFIGDIR="\$PWD/.matplotlib"
     export XDG_CACHE_HOME="\$PWD/.cache"
     cat > report_inputs.json <<'TCR_MULTIQC_INPUTS'
-    ${JsonOutput.toJson(entries)}
+    ${groovy.json.JsonOutput.toJson(entries)}
     TCR_MULTIQC_INPUTS
     python3 tcr_multiqc_tools/stage_tcr_multiqc.py \\
       --manifest report_inputs.json --outdir report_input
