@@ -23,24 +23,29 @@ include { PIPELINE_COMPLETION     } from './subworkflows/local/utils_nfcore_tcra
 */
 
 //
-// WORKFLOW: Run main analysis pipeline depending on type of input
+// WORKFLOW: Run TCR-amplicon analysis pipeline
 //
 workflow OPENOMICS_TCRAMPLICON {
 
     take:
-    samplesheet // channel: samplesheet read in from --input
+    samplesheet // path: POD5 samplesheet from --input
 
     main:
 
     //
     // WORKFLOW: Run pipeline
     //
+    // Inactive nf-core template interface retained for reporting integration.
+    // Restore the matching take entries and reporting implementation together.
+    // TCRAMPLICON (
+    //     samplesheet,
+    //     params.multiqc_config,
+    //     params.multiqc_logo,
+    //     params.multiqc_methods_description,
+    //     params.outdir,
+    // )
     TCRAMPLICON (
-        samplesheet,
-        params.multiqc_config,
-        params.multiqc_logo,
-        params.multiqc_methods_description,
-        params.outdir,
+        samplesheet
     )
     emit:
     multiqc_report = TCRAMPLICON.out.multiqc_report // channel: /path/to/multiqc_report.html
@@ -63,7 +68,7 @@ workflow {
         params.monochrome_logs,
         args,
         params.outdir,
-        params.input,
+        // params.input, // Template FASTQ input; restore the utility take entry together.
         params.help,
         params.help_full,
         params.show_hidden
@@ -72,9 +77,9 @@ workflow {
     //
     // WORKFLOW: Run main workflow
     //
-    OPENOMICS_TCRAMPLICON (
-        PIPELINE_INITIALISATION.out.samplesheet
-    )
+    // Inactive template channel interface: initialization previously parsed FASTQs.
+    // OPENOMICS_TCRAMPLICON (PIPELINE_INITIALISATION.out.samplesheet)
+    OPENOMICS_TCRAMPLICON (params.input)
     //
     // SUBWORKFLOW: Run completion tasks
     //

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Biowulf alias launcher; load openomics/tcramplicon before use
+# Usage:
+#   tcramplicon --input batches.csv --outdir results [options]
+#   tcramplicon --help
+#   tcramplicon --version
+
+set -euo pipefail
+
+if [[ -z "${TCRAMPLICON_HOME:-}" ]]; then
+    echo "ERROR: Load the module first: module load openomics/tcramplicon" >&2
+    exit 1
+fi
+
+# Alias for nextflow run command with Biowulf profile that passes through supplied arguments
+exec nextflow run "$TCRAMPLICON_HOME" \
+    -profile biowulf \
+    "$@"
