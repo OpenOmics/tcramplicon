@@ -3,7 +3,7 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v1.0.0 - 2026-12-21
+## v1.0.0 - 2026-12-22
 
 Initial release of OpenOmics/tcramplicon, created with the [nf-core](https://nf-co.re/) template. The custom TCR-amplicon workflow was migrated from the OpenOmics viralrecon fork while retaining the nf-core pipeline structure.
 
