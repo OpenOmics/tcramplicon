@@ -1,64 +1,68 @@
 # OpenOmics/tcramplicon: Usage
 
-> _Documentation of pipeline parameters is generated automatically from the pipeline schema and can no longer be found in markdown files._
+## Input
 
-## Introduction
-
-<!-- TODO nf-core: Add documentation about anything specific to running your pipeline. For general topics, please point to (and add to) the main nf-core website. -->
-
-## Samplesheet input
-
-You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row as shown in the examples below.
+### Samplesheet
+You will need to create a samplesheet with information about the samples you would like to analyse before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with these columns, and a header row as shown in the examples below.
 
 ```bash
 --input '[path to samplesheet file]'
 ```
 
-### Multiple runs of the same sample
+Each row is a sequencing batch. There is an example here: [batches.example.csv](../assets/tcr_pod5/batches.example.csv)
 
-The `sample` identifiers have to be the same when you have re-sequenced the same sample more than once e.g. to increase sequencing depth. The pipeline will concatenate the raw reads before performing any downstream analysis. Below is an example for the same sample sequenced across 3 lanes:
-
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L003_R1_001.fastq.gz,AEG588A1_S1_L003_R2_001.fastq.gz
-CONTROL_REP1,AEG588A1_S1_L004_R1_001.fastq.gz,AEG588A1_S1_L004_R2_001.fastq.gz
+```csv
+batch,pod5_dir,primer_table,sequencing_kit,basecall_model,reference_fasta,expected_constructs
+batch_run1,/data/project/input/run1/pod5,/data/project/input/run1/primers.tsv,SQK-LSK114,/data/models/REPLACE_WITH_COMPATIBLE_VERSIONED_MODEL,/data/project/references/all_TCR_reference.fasta,PID201588_APC;PID201588_PIK3CA
+batch_run2,/data/project/input/run2/pod5,/data/project/input/run2/primers.tsv,SQK-LSK114,/data/models/REPLACE_WITH_COMPATIBLE_VERSIONED_MODEL,/data/project/references/all_TCR_reference.fasta,PID201588_APC;PID201588_PIK3CA
 ```
 
-### Full samplesheet
+| Column | Required | Description |
+| --- | --- | --- |
+| `batch` | Yes | Unique batch ID |
+| `pod5_dir` | Yes | Directory containing `.pod5` files. |
+| `primer_table` | Yes | Complete paired-primer TSV for the batch |
+| `sequencing_kit` | Yes | ONT library kit |
+| `basecall_model` | Yes | Pre-downloaded, compatible simplex model directory containing `config.toml` |
+| `reference_fasta` | Yes | Full competitive reference FASTA |
+| `expected_constructs` | No | Semicolon-separated reference IDs eligible for consensus. Other panel members remain contamination sentinels. If omitted or empty, all references are eligible. |
 
-The pipeline will auto-detect whether a sample is single- or paired-end using the information provided in the samplesheet. The samplesheet can have as many columns as you desire, however, there is a strict requirement for the first 3 columns to match those defined in the table below.
 
-A final samplesheet file consisting of both single- and paired-end data may look something like the one below. This is for 6 samples, where `TREATMENT_REP3` has been sequenced twice.
+### Dorado models
 
-```csv title="samplesheet.csv"
-sample,fastq_1,fastq_2
-CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-CONTROL_REP2,AEG588A2_S2_L002_R1_001.fastq.gz,AEG588A2_S2_L002_R2_001.fastq.gz
-CONTROL_REP3,AEG588A3_S3_L002_R1_001.fastq.gz,AEG588A3_S3_L002_R2_001.fastq.gz
-TREATMENT_REP1,AEG588A4_S4_L003_R1_001.fastq.gz,
-TREATMENT_REP2,AEG588A5_S5_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L003_R1_001.fastq.gz,
-TREATMENT_REP3,AEG588A6_S6_L004_R1_001.fastq.gz,
-```
+The two model settings serve different stages:
 
-| Column    | Description                                                                                                                                                                            |
-| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sample`  | Custom sample name. This entry will be identical for multiple sequencing libraries/runs from the same sample. Spaces in sample names are automatically converted to underscores (`_`). |
-| `fastq_1` | Full path to FastQ file for Illumina short reads 1. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
-| `fastq_2` | Full path to FastQ file for Illumina short reads 2. File has to be gzipped and have the extension ".fastq.gz" or ".fq.gz".                                                             |
+- CSV `basecall_model` selects the versioned simplex model used for that batch's basecalling. It must be compatible with Dorado 2.1.2.
+- `--polish_models` supplies a pre-populated polishing-model cache. Dorado selects the polishing model using the basecalling metadata retained in BAM.
 
-An [example samplesheet](../assets/samplesheet.csv) has been provided with the pipeline.
+
+## Requirements
+
+- Dorado basecalling leverages GPU usage. 
+
+- The workflow uses three images hosted under `ghcr.io/openomics/tcramplicon`:
+
+| Image tag | Main dependencies |
+| --- | --- |
+| `tcr_core-1.0.0` | Dorado 2.1.2, Python 3.11, samtools 1.21, POD5 0.3.28 |
+| `tcr_phylogeny-1.0.0` | Python 3.11, MAFFT 7.526, RAxML-NG 1.2.2, Biopython 1.85, Matplotlib 3.10.3 |
+| `tcr_multiqc-1.0.0` | Python 3.11, MultiQC 1.30, Matplotlib 3.10.3 |
+
+Dockerfiles and environment YMLs are in [containers](../containers).
+
+
 
 ## Running the pipeline
 
 The typical command for running the pipeline is as follows:
 
 ```bash
-nextflow run OpenOmics/tcramplicon --input ./samplesheet.csv --outdir ./results  -profile docker
+nextflow run OpenOmics/tcramplicon \
+    -profile singularity,gpu \
+    --input samplesheet.csv \
+    --polish_models /path/to/dorado/model_cache \
+    --outdir results
 ```
-
-This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
 
 Note that the pipeline will create the following files in your working directory:
 
@@ -79,18 +83,66 @@ Pipeline settings can be provided in a `yaml` or `json` file via `-params-file <
 The above pipeline run specified with a params file in yaml format:
 
 ```bash
-nextflow run OpenOmics/tcramplicon -profile docker -params-file params.yaml
+nextflow run OpenOmics/tcramplicon -profile singularity,gpu -params-file params.yaml
 ```
 
 with:
 
 ```yaml title="params.yaml"
 input: './samplesheet.csv'
+polish_models: '/path/to/dorado/model_cache'
 outdir: './results/'
 <...>
 ```
 
-You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-co.re/launch).
+### Running on Biowulf
+
+First, load the module and use the Biowulf convenience alias for a simpler run command. The convenience alias `tcramplicon` forwards arguments to `nextflow run "$TCRAMPLICON_HOME" -profile biowulf`. 
+
+```bash
+module load openomics/tcramplicon
+tcramplicon --input samplesheet.csv --outdir results
+```
+
+Help and version are available with:
+```bash
+tcramplicon --help
+tcramplicon --version
+```
+
+Direct execution is always available:
+
+```bash
+module load openomics/tcramplicon
+nextflow run "$TCRAMPLICON_HOME" \
+    -profile biowulf \
+    --input samplesheet.csv --outdir results
+```
+
+The profile loads the institutional nf-core Biowulf configuration and the pipeline-specific [conf/biowulf.config](../conf/biowulf.config). This enables Singularity, uses `norm` for CPU tasks, and requests an A100 GPU for basecalling.
+
+The pipeline-specific defaults are:
+
+- Shared SIF library: `/data/OpenOmics/SIFs`
+- Polishing-model cache: `/data/OpenOmics/references/tcramplicon/dorado_models/2.1.2/`
+
+
+### Optional analysis settings
+
+| Parameter | Default / purpose |
+| --- | --- |
+| `--expected_pairs` | `48`; change only for an intentionally different complete primer scheme |
+| `--barcode_errors` | `1`; barcode edit penalty |
+| `--qc_config` | JSON overrides for [qc_defaults.json](../assets/tcr_pod5/qc_defaults.json); omitted keys retain defaults |
+| `--allow_empty_pod5` | `false`; allow audited empty files |
+| `--save_basecalls` | `true`; set `false` to omit publication of the large basecalled BAM |
+| `--basecall_device` / `--polish_device` | `cuda:0` / `cpu` |
+| `--skip_multiqc` | `false`; disable the MultiQC report |
+| `--phylogeny` | `false`; enable separate per-batch MAFFT/RAxML-NG analysis |
+| `--phylogeny_model` | `GTR+G`; no automatic model selection |
+| `--phylogeny_bootstraps` | `200`; bootstrap replicates |
+| `--phylogeny_seed` | `17`; random seed |
+| `--phylogeny_min_target_overlap` | `0.85`; minimum retained fraction of donor target intervals |
 
 ### Updating the pipeline
 

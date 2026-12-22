@@ -8,13 +8,15 @@ Content-Type: text/html; charset=utf-8
 
 $email_html
 
+<% def logoFile = new File("$projectDir/assets/OpenOmics-tcramplicon_logo_light.png")
+if (logoFile.isFile()) { %>
 --nfcoremimeboundary
 Content-Type: image/png;name="OpenOmics-tcramplicon_logo.png"
 Content-Transfer-Encoding: base64
 Content-ID: <nfcorepipelinelogo>
 Content-Disposition: inline; filename="OpenOmics-tcramplicon_logo_light.png"
 
-<% out << new File("$projectDir/assets/OpenOmics-tcramplicon_logo_light.png").
+<% out << logoFile.
     bytes.
     encodeBase64().
     toString().
@@ -24,6 +26,7 @@ Content-Disposition: inline; filename="OpenOmics-tcramplicon_logo_light.png"
     collect { it.join() }.
     flatten().
     join( '\n' ) %>
+<% } %>
 
 <%
 if (mqcFile){
